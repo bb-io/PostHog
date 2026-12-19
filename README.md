@@ -20,6 +20,6 @@ Use a variable and a loop to run search action with with **Continuation token** 
 
 ## Events
 
-**On MCP recommendation received** establishes a baseline on first poll. It emits a Flight per new report, up to 100 per poll, and remembers the pending page or completed date. It rechecks the preceding hour for late arrivals. Use the search action for backfills and recovery, deduplicating on the ticket key.
+**On MCP recommendation received** returns **Ticket ID** (PostHog report ID), **User ID** and **Summary**. The first poll establishes a baseline. Each poll rechecks the preceding ten minutes for late arrivals and remembers only the polling timestamp and recent ticket IDs. It returns up to 100 new reports per poll. Use the search action for backfills and recovery, matching **Ticket ID** to **Report ID** in the search results.
 
 <!-- end docs -->

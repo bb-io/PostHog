@@ -12,46 +12,54 @@ public class RecommendationPollingList(InvocationContext context) : Invocable(co
 {
     [MultipleEvents]
     [PollingEvent("On MCP recommendation received", Description = "Starts a Flight for each new production feedback report.")]
-    public async Task<PollingEventResponse<PollingMemory, List<Recommendation>>> OnMcpRecommendationReceived(
+    public async Task<PollingEventResponse<PollingMemory, List<McpRecommendationReceivedResponse>>> OnMcpRecommendationReceived(
         PollingEventRequest<PollingMemory> request, [PollingEventParameter] UserFilters input)
     {
         var now = DateTime.UtcNow;
-        if (request.Memory is not { } memory)
-            return new() { FlyBird = false, Memory = new() { Baseline = now, CompletedThrough = now } };
+        var previous = request.Memory?.LastPollingTime;
+        var start = (previous ?? now).AddMinutes(-10);
+        var cursor = Cursor.Start(Client.Project, "recommendations", input, start, now);
+        var search = new Search(Client);
+        var seen = new HashSet<string>(request.Memory?.Recent ?? []);
+        var memory = new PollingMemory { LastPollingTime = now };
+        var result = new List<McpRecommendationReceivedResponse>();
 
-        var start = memory.CompletedThrough.AddHours(-1);
-        if (start < memory.Baseline)
-            start = memory.Baseline;
-
-        var until = memory.PendingUntil ?? now;
-        var cursor = Cursor.Start(Client.Project, "recommendations", input, start, until)
-            with
-        { After = memory.LastEventId, Received = memory.LastReceived };
-        var page = await new Search(Client).ReadPage(cursor, row => Rows.Feedback(row, Client.Project));
-        var recent = new Dictionary<string, DateTime>(memory.Recent);
-        var result = new List<Recommendation>();
-        foreach (var item in page.Items)
+        // Seed the overlap on the first poll without emitting historical reports.
+        while (cursor != null)
         {
-            if (!recent.ContainsKey(item.TicketKey))
-                result.Add(item);
+            var page = await search.ReadPage(cursor, row => Rows.Feedback(row, Client.Project));
+            foreach (var item in page.Items)
+            {
+                var ticketId = item.ReportId;
+                if (previous.HasValue && seen.Add(ticketId))
+                {
+                    result.Add(new()
+                    {
+                        TicketId = ticketId,
+                        UserId = item.UserId,
+                        Summary = item.Summary
+                    });
+                }
 
-            recent[item.TicketKey] = item.ReceivedAt;
+                memory.Recent.Add(ticketId);
+                if (result.Count == 100)
+                {
+                    memory.LastPollingTime = item.ReceivedAt;
+                    break;
+                }
+            }
+
+            if (result.Count == 100)
+                break;
+
+            cursor = page.Next;
         }
 
-        var completed = page.Next == null ? until : memory.CompletedThrough;
         return new()
         {
             FlyBird = result.Count > 0,
             Result = result.Count > 0 ? result : null,
-            Memory = new()
-            {
-                Baseline = memory.Baseline,
-                CompletedThrough = completed,
-                PendingUntil = page.Next?.Until,
-                LastReceived = page.Next?.Received,
-                LastEventId = page.Next?.After ?? "",
-                Recent = recent.Where(pair => pair.Value >= completed.AddHours(-1)).ToDictionary()
-            }
+            Memory = memory
         };
     }
 }
