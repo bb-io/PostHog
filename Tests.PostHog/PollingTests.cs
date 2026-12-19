@@ -19,19 +19,20 @@ public class PollingTests : TestBase
     }
 
     [TestMethod]
-    public async Task Polling_PendingWindow_ResumesWithoutDuplicateEvents()
+    public async Task Polling_NextPoll_ResumesWithoutDuplicateEvents()
     {
         // Arrange
         var from = new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc);
         var filters = new UserFilters { ExcludeInternal = false };
         var firstRequest = new PollingEventRequest<PollingMemory>
         {
-            Memory = new() { Baseline = from, CompletedThrough = from }
+            Memory = new() { LastPollingTime = from }
         };
 
-        // Act
         var first = await Polling.OnMcpRecommendationReceived(firstRequest, filters);
         var nextRequest = new PollingEventRequest<PollingMemory> { Memory = first.Memory };
+
+        // Act
         var second = await Polling.OnMcpRecommendationReceived(nextRequest, filters);
 
         // Assert
@@ -40,8 +41,8 @@ public class PollingTests : TestBase
         Assert.IsNotEmpty(first.Result);
         Assert.IsNotEmpty(second.Result);
 
-        var firstIds = first.Result.Select(r => r.EventId);
-        Assert.IsEmpty(second.Result.Select(r => r.EventId).Intersect(firstIds));
+        var firstIds = first.Result.Select(r => r.TicketId);
+        Assert.IsEmpty(second.Result.Select(r => r.TicketId).Intersect(firstIds));
     }
 
     [TestMethod]
@@ -54,9 +55,8 @@ public class PollingTests : TestBase
         var last = reports.Items.Last();
         var memory = new PollingMemory
         {
-            Baseline = last.ReceivedAt,
-            CompletedThrough = last.ReceivedAt.AddSeconds(1),
-            Recent = new() { [last.TicketKey] = last.ReceivedAt }
+            LastPollingTime = last.ReceivedAt.AddSeconds(1),
+            Recent = [last.ReportId]
         };
 
         var request = new PollingEventRequest<PollingMemory> { Memory = memory };
@@ -65,6 +65,6 @@ public class PollingTests : TestBase
         var response = await Polling.OnMcpRecommendationReceived(request, filters);
 
         // Assert
-        Assert.DoesNotContain(last.TicketKey, response.Result?.Select(r => r.TicketKey) ?? []);
+        Assert.DoesNotContain(last.ReportId, response.Result?.Select(r => r.TicketId) ?? []);
     }
 }
