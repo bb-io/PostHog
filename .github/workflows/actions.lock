@@ -1,0 +1,13 @@
+# GitHub Actions lockfile
+# Do not edit by hand; run `gh actions-lock` to update.
+# Docs: https://gh.io/actions-lockfile
+version: 'v0.0.3'
+workflows:
+    '.github/workflows/ci.yaml':
+        - 'benc-uk/workflow-dispatch@v1'
+dependencies:
+    'benc-uk/workflow-dispatch@v1':
+        ref: 'v1'
+        commit: 'sha1-d004979be141727c7a17c28f603e2facc40d0855'
+        owner_id: 14982936
+        repo_id: 278745987
