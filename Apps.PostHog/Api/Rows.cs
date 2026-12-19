@@ -6,7 +6,7 @@ namespace Apps.PostHog.Api;
 // Column positions follow the SELECT lists in Queries.
 internal static class Rows
 {
-    public static T Feedback<T>(JsonElement row, string project) where T : Recommendation, new()
+    public static Recommendation Feedback(JsonElement row, string project)
     {
         var report = row[0].ToString();
         var id = row[1].ToString();

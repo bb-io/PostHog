@@ -10,41 +10,47 @@ namespace Apps.PostHog.Actions;
 public class Actions(InvocationContext context) : Invocable(context)
 {
     [Action("Search MCP recommendations", Description = "Find production feedback from users and agents by receipt date.")]
-    public Task<SearchMcpRecommendationsResponse> Recommendations(
+    public async Task<SearchMcpRecommendationsResponse> Recommendations(
         [ActionParameter] SearchMcpRecommendationsRequest input,
         [ActionParameter] UserFilters filters)
     {
-        return new Search(Client).All<Recommendation, SearchMcpRecommendationsResponse>(
+        var result = await new Search(Client).All(
             "recommendations",
             input,
             filters,
             input.ReceivedFrom,
-            row => Rows.Feedback<Recommendation>(row, Client.Project));
+            row => Rows.Feedback(row, Client.Project));
+
+        return new() { Items = result.Items, ContinuationToken = result.ContinuationToken };
     }
 
     [Action("Search user activity", Description = "Find users active since a date and return their rolling and lifetime metrics.")]
-    public Task<SearchUserActivityResponse> Users(
+    public async Task<SearchUserActivityResponse> Users(
         [ActionParameter] SearchUserActivityRequest input,
         [ActionParameter] UserFilters filters)
     {
-        return new Search(Client).All<UserActivity, SearchUserActivityResponse>(
+        var result = await new Search(Client).All(
             "users",
             input,
             filters,
             input.ActivityFrom,
             Rows.User);
+
+        return new() { Items = result.Items, ContinuationToken = result.ContinuationToken };
     }
 
     [Action("Search organization activity", Description = "See product usage and MCP tool calls by organization.")]
-    public Task<SearchOrganizationActivityResponse> Organizations(
+    public async Task<SearchOrganizationActivityResponse> Organizations(
         [ActionParameter] SearchOrganizationActivityRequest input,
         [ActionParameter] UserFilters filters)
     {
-        return new Search(Client).All<OrganizationActivity, SearchOrganizationActivityResponse>(
+        var result = await new Search(Client).All(
             input.HideEmpty == false ? "organizations-include-empty" : "organizations",
             input,
             filters,
             input.ActivityFrom,
             Rows.Organization);
+
+        return new() { Items = result.Items, ContinuationToken = result.ContinuationToken };
     }
 }
