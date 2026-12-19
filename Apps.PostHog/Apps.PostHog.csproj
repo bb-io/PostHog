@@ -6,7 +6,7 @@
         <Nullable>enable</Nullable>
         <Product>PostHog</Product>
         <Description>Sync PostHog feedback and product activity</Description>
-        <Version>1.0.2</Version>
+        <Version>1.0.3</Version>
         <AssemblyName>Apps.PostHog</AssemblyName>
     </PropertyGroup>
 

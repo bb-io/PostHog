@@ -2,8 +2,14 @@ using Blackbird.Applications.Sdk.Common;
 
 namespace Apps.PostHog.Models;
 
-public class SearchOrganizationActivityResponse : SearchResult<OrganizationActivity>
+public class SearchOrganizationActivityResponse
 {
+    [Display("Items")]
+    public List<OrganizationActivity> Items { get; set; } = [];
+
+    [Display("Continuation token")]
+    public string? ContinuationToken { get; set; }
+
     [Display("Organizations found")]
     public int OrganizationsFound => Items.Count;
 }

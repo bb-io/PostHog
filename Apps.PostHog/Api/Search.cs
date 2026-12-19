@@ -112,23 +112,22 @@ internal class Search(Client client)
         return new(items, next);
     }
 
-    public async Task<TResponse> All<T, TResponse>(string query, SearchRequest input, UserFilters filters,
-        DateTime? from, Func<JsonElement, T> map) where TResponse : SearchResult<T>, new()
+    public async Task<(List<T> Items, string? ContinuationToken)> All<T>(string query, SearchRequest input, UserFilters filters,
+        DateTime? from, Func<JsonElement, T> map)
     {
         var cursor = Cursor.Start(client.Project, query, filters, from, DateTime.UtcNow).Resume(input, filters);
-        var result = new TResponse();
+        var items = new List<T>();
         while (cursor != null)
         {
             try
             {
                 var page = await ReadPage(cursor, map);
-                result.Items.AddRange(page.Items);
+                items.AddRange(page.Items);
                 cursor = page.Next;
             }
-            catch (Exception ex) when (result.Items.Count > 0 && ex is HttpRequestException or IOException)
+            catch (Exception ex) when (items.Count > 0 && ex is HttpRequestException or IOException)
             {
-                result.ContinuationToken = Convert.ToBase64String(JsonSerializer.SerializeToUtf8Bytes(cursor));
-                break;
+                return (items, Convert.ToBase64String(JsonSerializer.SerializeToUtf8Bytes(cursor)));
             }
             catch (Exception ex) when (ex is HttpRequestException or IOException)
             {
@@ -136,6 +135,6 @@ internal class Search(Client client)
             }
         }
 
-        return result;
+        return (items, null);
     }
 }
