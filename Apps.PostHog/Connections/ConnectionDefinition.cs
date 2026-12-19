@@ -14,7 +14,16 @@ public class ConnectionDefinition : IConnectionDefinition
             AuthenticationType = ConnectionAuthenticationType.Undefined,
             ConnectionProperties =
             [
-                new(CredsNames.Region) { DisplayName = "Region (EU or US)" },
+                new(CredsNames.Region)
+                {
+                    DisplayName = "Region",
+                    Description = "Select the region where your PostHog Cloud project is hosted.",
+                    DataItems =
+                    [
+                        new("eu", "Europe (EU)"),
+                        new("us", "United States (US)")
+                    ]
+                },
                 new(CredsNames.Project) { DisplayName = "Project ID" },
                 new(CredsNames.Token) { DisplayName = "API key", Sensitive = true}
             ]

@@ -116,7 +116,7 @@ internal class Search(Client client)
         DateTime? from, Func<JsonElement, T> map) where TResponse : SearchResult<T>, new()
     {
         var cursor = Cursor.Start(client.Project, query, filters, from, DateTime.UtcNow).Resume(input, filters);
-        var result = new TResponse { AsOf = cursor.Until };
+        var result = new TResponse();
         while (cursor != null)
         {
             try

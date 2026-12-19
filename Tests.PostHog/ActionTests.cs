@@ -144,7 +144,7 @@ public class ActionTests : TestBase
         var filters = new UserFilters();
         var searchInput = new SearchMcpRecommendationsRequest();
         var reports = await Actions.Recommendations(searchInput, filters);
-        var boundary = reports.Items[reports.ReturnedCount / 2];
+        var boundary = reports.Items[reports.RecommendationsFound / 2];
         var input = new SearchMcpRecommendationsRequest { ReceivedFrom = boundary.ReceivedAt };
 
         // Act
