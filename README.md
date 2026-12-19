@@ -6,7 +6,7 @@ Use PostHog to sync Blackbird Fly production feedback and product activity into 
 
 ## Connection
 
-Enter the PostHog Cloud region (EU or US), numeric project ID and a personal API key with `query:read` access.
+Select your PostHog Cloud region (Europe or United States), then enter your numeric project ID and a personal API key with `query:read` access.
 
 ## Actions
 
@@ -14,7 +14,7 @@ Enter the PostHog Cloud region (EU or US), numeric project ID and a personal API
 - **Search user activity** identifies users who may need follow-up. See their last activity date, MCP tool calls in the past 30 days, total product activities and the organizations they’ve used.
 - **Search organization activity** aggregates customer engagement by organizations. See how many users contributed, when each customer was last active and how often they called MCP tools.
 
-### Fetchin large amounts of data
+### Fetching large amounts of data
 
 Use a variable and a loop to run search action with with **Continuation token** and the same settings. A complete search leaves token empty in the action outputs.
 
