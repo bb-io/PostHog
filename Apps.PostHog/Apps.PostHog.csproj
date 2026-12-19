@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <Product>PostHog</Product>
+        <Description>Sync PostHog feedback and product activity</Description>
+        <Version>1.0.1</Version>
+        <AssemblyName>Apps.PostHog</AssemblyName>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Blackbird.Applications.Sdk.Common" Version="2.17.0" />
+        <PackageReference Include="Polly" Version="8.9.1" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <EmbeddedResource Include="Queries/*.sql" />
+        <EmbeddedResource CopyToOutputDirectory="Always" Include="image\icon.png" />
+        <EmbeddedResource CopyToOutputDirectory="Always" Include="..\README.md" />
+    </ItemGroup>
+</Project>
