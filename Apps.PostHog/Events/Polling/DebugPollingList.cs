@@ -6,7 +6,7 @@ using Blackbird.Applications.Sdk.Common.Polling;
 namespace Apps.PostHog.Events.Polling;
 
 [PollingEventList("Debug")]
-public class DebugPollingList(InvocationContext context) : BaseInvocable(context)
+public class DebugPollingList(InvocationContext context) : Invocable(context)
 {
     [PollingEvent("On multiple items polled", "Returns two test items on every poll, one per Flight."),
      MultipleEvents]
@@ -26,7 +26,11 @@ public class DebugPollingList(InvocationContext context) : BaseInvocable(context
         return Task.FromResult(new PollingEventResponse<DebugPollingMemory, List<MultipleEventItem>>
         {
             FlyBird = true,
-            Memory = new DebugPollingMemory { LastPollingTime = now },
+            Memory = new DebugPollingMemory
+            {
+                LastPollingTime = now,
+                Recent = items.Select(item => item.Id).ToList()
+            },
             Result = items
         });
     }
