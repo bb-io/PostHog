@@ -1,3 +1,4 @@
+using Apps.PostHog.Api;
 using Apps.PostHog.Models;
 using Apps.PostHog.Models.Polling;
 using Blackbird.Applications.Sdk.Common;
@@ -9,33 +10,30 @@ namespace Apps.PostHog.Events.Polling;
 [PollingEventList("Debug")]
 public class DebugPollingList(InvocationContext context) : Invocable(context)
 {
-    [PollingEvent("On multiple items polled", "Returns two test items on every poll, one per Flight."),
+    [PollingEvent("On multiple items polled", "Repeats the two latest matching MCP recommendations every poll, one per Flight."),
      MultipleEvents]
     public async Task<PollingEventResponse<DebugPollingMemory, List<MultipleEventItem>>> OnMultipleItemsPolled(
         PollingEventRequest<DebugPollingMemory> request, [PollingEventParameter] UserFilters input)
     {
-        // Exercise asynchronous completion without calling PostHog or filtering synthetic items.
-        await Task.Yield();
-
         var now = DateTime.UtcNow;
-        var items = Enumerable.Range(1, 2)
-            .Select(index => new MultipleEventItem
-            {
-                Id = $"{now:yyyyMMddHHmmssfff}-{index}",
-                Text = $"Item {index} of 2",
-                Index = index
-            })
-            .ToList();
+        var cursor = Cursor.Start(Client.Project, "latest-recommendations", input, null, now);
+        var rows = await Client.Execute(cursor.Body(2));
+        var items = rows.Select((row, index) => new MultipleEventItem
+        {
+            Id = row[0].ToString(),
+            Text = row[1].ToString(),
+            Index = index + 1
+        }).ToList();
 
         return new()
         {
-            FlyBird = true,
+            FlyBird = items.Count > 0,
             Memory = new DebugPollingMemory
             {
                 LastPollingTime = now,
                 Recent = items.Select(item => item.Id).ToList()
             },
-            Result = items
+            Result = items.Count > 0 ? items : null
         };
     }
 }
