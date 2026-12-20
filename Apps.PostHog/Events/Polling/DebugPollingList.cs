@@ -1,3 +1,4 @@
+using Apps.PostHog.Models;
 using Apps.PostHog.Models.Polling;
 using Blackbird.Applications.Sdk.Common;
 using Blackbird.Applications.Sdk.Common.Invocation;
@@ -10,9 +11,12 @@ public class DebugPollingList(InvocationContext context) : Invocable(context)
 {
     [PollingEvent("On multiple items polled", "Returns two test items on every poll, one per Flight."),
      MultipleEvents]
-    public Task<PollingEventResponse<DebugPollingMemory, List<MultipleEventItem>>> OnMultipleItemsPolled(
-        PollingEventRequest<DebugPollingMemory> request)
+    public async Task<PollingEventResponse<DebugPollingMemory, List<MultipleEventItem>>> OnMultipleItemsPolled(
+        PollingEventRequest<DebugPollingMemory> request, [PollingEventParameter] UserFilters input)
     {
+        // Exercise asynchronous completion without calling PostHog or filtering synthetic items.
+        await Task.Yield();
+
         var now = DateTime.UtcNow;
         var items = Enumerable.Range(1, 2)
             .Select(index => new MultipleEventItem
@@ -23,7 +27,7 @@ public class DebugPollingList(InvocationContext context) : Invocable(context)
             })
             .ToList();
 
-        return Task.FromResult(new PollingEventResponse<DebugPollingMemory, List<MultipleEventItem>>
+        return new()
         {
             FlyBird = true,
             Memory = new DebugPollingMemory
@@ -32,6 +36,6 @@ public class DebugPollingList(InvocationContext context) : Invocable(context)
                 Recent = items.Select(item => item.Id).ToList()
             },
             Result = items
-        });
+        };
     }
 }
