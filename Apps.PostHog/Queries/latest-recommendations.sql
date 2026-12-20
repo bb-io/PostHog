@@ -1,4 +1,5 @@
 SELECT properties.report_id AS report_id,
+       distinct_id AS uid,
        properties.$mcp_feedback_summary AS summary
 FROM events
 WHERE {filters}
