@@ -53,12 +53,7 @@ internal record Cursor(string Project, string Query, DateTime Until, DateTime? F
             ["until"] = Stamp(Until),
             ["limit"] = size + 1
         };
-        if (Query == "latest-recommendations")
-        {
-            values["feedback"] = "$mcp_feedback";
-            values["limit"] = size;
-        }
-        else if (Query == "recommendations")
+        if (Query == "recommendations")
         {
             values["feedback"] = "$mcp_feedback";
             values["afterTime"] = Stamp(Received ?? From ?? DateTime.UnixEpoch);

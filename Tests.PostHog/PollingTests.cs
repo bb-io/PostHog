@@ -19,6 +19,20 @@ public class PollingTests : TestBase
     }
 
     [TestMethod]
+    public async Task Polling_FirstPoll_DoesNotStartFlights()
+    {
+        // Arrange
+        var request = new PollingEventRequest<PollingMemory>();
+        var filters = new UserFilters { ExcludeInternal = false };
+
+        // Act
+        var response = await Polling.OnMcpRecommendationReceived(request, filters);
+
+        // Assert
+        Assert.IsFalse(response.FlyBird);
+    }
+
+    [TestMethod]
     public async Task Polling_NextPoll_ResumesWithoutDuplicateEvents()
     {
         // Arrange
