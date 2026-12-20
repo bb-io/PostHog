@@ -11,7 +11,7 @@ namespace Tests.PostHog;
 public class DebugPollingTests : TestBase
 {
     [TestMethod]
-    public async Task DebugPoll_ReturnsLatestRecommendationsInDebugFormat()
+    public async Task DebugPoll_ReturnsLatestRecommendationsInMainEventFormat()
     {
         // Arrange
         var polling = new DebugPollingList(Context);
@@ -20,13 +20,13 @@ public class DebugPollingTests : TestBase
         var input = new SearchMcpRecommendationsRequest();
         var reports = await new Actions(Context).Recommendations(input, filters);
         var expected = reports.Items.AsEnumerable().Reverse().Take(2)
-            .Select((report, index) => (report.ReportId, report.Summary, index + 1)).ToArray();
+            .Select(report => (report.ReportId, report.UserId, report.Summary)).ToArray();
 
         // Act
         var response = await polling.OnMultipleItemsPolled(request, filters);
 
         // Assert
         Assert.IsNotNull(response.Result);
-        CollectionAssert.AreEqual(expected, response.Result.Select(item => (item.Id, item.Text, item.Index)).ToArray());
+        CollectionAssert.AreEqual(expected, response.Result.Select(item => (item.TicketId, item.UserId, item.Summary)).ToArray());
     }
 }

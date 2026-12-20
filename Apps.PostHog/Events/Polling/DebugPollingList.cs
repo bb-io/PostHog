@@ -12,17 +12,17 @@ public class DebugPollingList(InvocationContext context) : Invocable(context)
 {
     [PollingEvent("On multiple items polled", "Repeats the two latest matching MCP recommendations every poll, one per Flight."),
      MultipleEvents]
-    public async Task<PollingEventResponse<DebugPollingMemory, List<MultipleEventItem>>> OnMultipleItemsPolled(
+    public async Task<PollingEventResponse<DebugPollingMemory, List<McpRecommendationReceivedResponse>>> OnMultipleItemsPolled(
         PollingEventRequest<DebugPollingMemory> request, [PollingEventParameter] UserFilters input)
     {
         var now = DateTime.UtcNow;
         var cursor = Cursor.Start(Client.Project, "latest-recommendations", input, null, now);
         var rows = await Client.Execute(cursor.Body(2));
-        var items = rows.Select((row, index) => new MultipleEventItem
+        var items = rows.Select(row => new McpRecommendationReceivedResponse
         {
-            Id = row[0].ToString(),
-            Text = row[1].ToString(),
-            Index = index + 1
+            TicketId = row[0].ToString(),
+            UserId = row[1].ToString(),
+            Summary = row[2].ToString()
         }).ToList();
 
         return new()
@@ -31,7 +31,7 @@ public class DebugPollingList(InvocationContext context) : Invocable(context)
             Memory = new DebugPollingMemory
             {
                 LastPollingTime = now,
-                Recent = items.Select(item => item.Id).ToList()
+                Recent = items.Select(item => item.TicketId).ToList()
             },
             Result = items.Count > 0 ? items : null
         };
