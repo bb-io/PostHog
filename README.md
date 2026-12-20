@@ -22,4 +22,6 @@ Use a variable and a loop to run search action with with **Continuation token** 
 
 **On MCP recommendation received** returns **Ticket ID** (PostHog report ID), **User ID** and **Summary**. The first poll establishes a baseline. Each poll rechecks the preceding ten minutes for late arrivals and remembers only the polling timestamp and recent ticket IDs. It returns up to 100 new reports per poll. Use the search action for backfills and recovery, matching **Ticket ID** to **Report ID** in the search results.
 
+**On multiple items polled** is a debug trigger. Every poll, including the first, returns two synthetic items for separate Flights without calling PostHog. It stores only the last UTC polling time. Disable the test Bird when finished to stop recurring Flights.
+
 <!-- end docs -->
