@@ -12,7 +12,7 @@ public class RecommendationPollingList(InvocationContext context) : Invocable(co
 {
     [MultipleEvents]
     [PollingEvent("On MCP recommendation received", Description = "Starts a Flight for each new production feedback report.")]
-    public async Task<PollingEventResponse<PollingMemory, List<McpRecommendationReceivedResponse>>> OnMcpRecommendationReceived(
+    public async Task<PollingEventResponse<PollingMemory, List<Recommendation>>> OnMcpRecommendationReceived(
         PollingEventRequest<PollingMemory> request, [PollingEventParameter] UserFilters input)
     {
         var now = DateTime.UtcNow;
@@ -22,7 +22,7 @@ public class RecommendationPollingList(InvocationContext context) : Invocable(co
         var search = new Search(Client);
         var seen = new HashSet<string>(request.Memory?.Recent ?? []);
         var memory = new PollingMemory { LastPollingTime = now };
-        var result = new List<McpRecommendationReceivedResponse>();
+        var result = new List<Recommendation>();
 
         // Seed the overlap on the first poll without emitting historical reports.
         while (cursor != null)
@@ -30,18 +30,10 @@ public class RecommendationPollingList(InvocationContext context) : Invocable(co
             var page = await search.ReadPage(cursor, row => Rows.Feedback(row, Client.Project));
             foreach (var item in page.Items)
             {
-                var ticketId = item.ReportId;
-                if (previous.HasValue && seen.Add(ticketId))
-                {
-                    result.Add(new()
-                    {
-                        TicketId = ticketId,
-                        UserId = item.UserId,
-                        Summary = item.Summary
-                    });
-                }
+                if (previous.HasValue && seen.Add(item.ReportId))
+                    result.Add(item);
 
-                memory.Recent.Add(ticketId);
+                memory.Recent.Add(item.ReportId);
                 if (result.Count == 100)
                 {
                     memory.LastPollingTime = item.ReceivedAt;

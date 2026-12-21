@@ -55,8 +55,8 @@ public class PollingTests : TestBase
         Assert.IsNotEmpty(first.Result);
         Assert.IsNotEmpty(second.Result);
 
-        var firstIds = first.Result.Select(r => r.TicketId);
-        Assert.IsEmpty(second.Result.Select(r => r.TicketId).Intersect(firstIds));
+        var firstIds = first.Result.Select(r => r.ReportId);
+        Assert.IsEmpty(second.Result.Select(r => r.ReportId).Intersect(firstIds));
     }
 
     [TestMethod]
@@ -79,6 +79,6 @@ public class PollingTests : TestBase
         var response = await Polling.OnMcpRecommendationReceived(request, filters);
 
         // Assert
-        Assert.DoesNotContain(last.ReportId, response.Result?.Select(r => r.TicketId) ?? []);
+        Assert.DoesNotContain(last.ReportId, response.Result?.Select(r => r.ReportId) ?? []);
     }
 }
