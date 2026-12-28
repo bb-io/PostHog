@@ -4,7 +4,7 @@ namespace Apps.PostHog.Models;
 
 public class SearchOrganizationActivityResponse
 {
-    [Display("Items")]
+    [Display("Organizations")]
     public List<OrganizationActivity> Items { get; set; } = [];
 
     [Display("Continuation token")]

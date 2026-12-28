@@ -4,7 +4,7 @@ namespace Apps.PostHog.Models;
 
 public class SearchUserActivityResponse
 {
-    [Display("Items")]
+    [Display("Users")]
     public List<UserActivity> Items { get; set; } = [];
 
     [Display("Continuation token")]

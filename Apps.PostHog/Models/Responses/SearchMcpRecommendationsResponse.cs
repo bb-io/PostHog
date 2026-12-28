@@ -4,7 +4,7 @@ namespace Apps.PostHog.Models;
 
 public class SearchMcpRecommendationsResponse
 {
-    [Display("Items")]
+    [Display("Recommendations")]
     public List<Recommendation> Items { get; set; } = [];
 
     [Display("Continuation token")]

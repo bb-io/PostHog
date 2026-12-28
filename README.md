@@ -12,7 +12,7 @@ Select your PostHog Cloud region (Europe or United States), then enter your nume
 
 - **Search MCP recommendations** finds feedback from users and agents to triage as tickets. See what happened, which tools were involved and what improvements the reporter suggested.
 - **Search user activity** identifies users who may need follow-up. See their last activity date, MCP tool calls in the past 30 days, total product activities and the organizations they’ve used.
-- **Search organization activity** aggregates customer engagement by organizations. See how many users contributed, when each customer was last active and how often they called MCP tools.
+- **Search organization activity** aggregates customer engagement by organizations. See how many users contributed, when each customer was last active and how often they called MCP tools. Setting Activity from only filters which organizations are returned; it does not narrow the metric aggregation windows.
 
 ### Fetching large amounts of data
 
