@@ -12,4 +12,7 @@ public class SearchUserActivityResponse
 
     [Display("Users found")]
     public int UsersFound => Items.Count;
+
+    [Display("User IDs")]
+    public List<string> UserIds => Items.Select(u => u.UserId).ToList();
 }
