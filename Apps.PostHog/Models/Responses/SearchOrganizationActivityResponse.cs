@@ -12,4 +12,7 @@ public class SearchOrganizationActivityResponse
 
     [Display("Organizations found")]
     public int OrganizationsFound => Items.Count;
+
+    [Display("Organization IDs")]
+    public List<string> OrganizationIds => Items.Select(o => o.OrganizationId).ToList();
 }
